@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehrad Devkit — Auth Flows (mockup)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafafa;--surface:#fff;--border:#e4e4e7;--text:#18181b;--muted:#52525b;--faint:#71717a;
+  --hover:#f4f4f5;--active-bg:#f4f4f5;--thead:var(--bg);--ring:#18181b;
+  --primary:#18181b;--primary-text:#fafafa;--primary-hover:#27272a;--outline-hover:#f4f4f5;
+  --logo:#dc2626;
+  --b-green-bg:#d1fae5;--b-green-tx:#065f46;--b-amber-bg:#fef3c7;--b-amber-tx:#92400e;
+  --b-red-bg:#fee2e2;--b-red-tx:#991b1b;--b-zinc-bg:#f4f4f5;--b-zinc-tx:#3f3f46;
+  --setnav-on:rgba(228,228,231,.7);
+}
+[data-theme="dark"]{
+  --bg:#09090b;--surface:#18181b;--border:#27272a;--text:#f4f4f5;--muted:#a1a1aa;--faint:#a1a1aa;
+  --hover:#27272a;--active-bg:#27272a;--thead:rgba(9,9,11,.6);--ring:#e4e4e7;
+  --primary:#fafafa;--primary-text:#18181b;--primary-hover:#e4e4e7;--outline-hover:#09090b;
+  --logo:#ef4444;
+  --b-green-bg:rgba(16,185,129,.15);--b-green-tx:#6ee7b7;--b-amber-bg:rgba(245,158,11,.15);--b-amber-tx:#fcd34d;
+  --b-red-bg:rgba(239,68,68,.15);--b-red-tx:#fca5a5;--b-zinc-bg:#27272a;--b-zinc-tx:#d4d4d8;
+  --setnav-on:#27272a;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#09090b;--surface:#18181b;--border:#27272a;--text:#f4f4f5;--muted:#a1a1aa;--faint:#a1a1aa;
+    --hover:#27272a;--active-bg:#27272a;--thead:rgba(9,9,11,.6);--ring:#e4e4e7;
+    --primary:#fafafa;--primary-text:#18181b;--primary-hover:#e4e4e7;--outline-hover:#09090b;
+    --logo:#ef4444;
+    --b-green-bg:rgba(16,185,129,.15);--b-green-tx:#6ee7b7;--b-amber-bg:rgba(245,158,11,.15);--b-amber-tx:#fcd34d;
+    --b-red-bg:rgba(239,68,68,.15);--b-red-tx:#fca5a5;--b-zinc-bg:#27272a;--b-zinc-tx:#d4d4d8;
+    --setnav-on:#27272a;
+  }
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{font-family:'DM Sans','Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:'Plus Jakarta Sans','DM Sans',system-ui,sans-serif;font-weight:600;letter-spacing:-.02em}
+code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.topbar{height:56px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:500;background:var(--b-zinc-bg);color:var(--b-zinc-tx)}
+.content{padding:32px 16px}
+.inner{max-width:1152px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1.page{font-size:24px}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+/* AuthLayout mock: centered card on the app background */
+.authcard{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:32px;max-width:448px;margin:0 auto}
+.authhead{display:flex;align-items:center;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.authhead .mark{display:inline-flex}
+.authhead .name{font-weight:600;letter-spacing:-.02em;font-size:15px}
+h2.at{font-size:18px}
+h3.at{font-size:16px}
+.pd{font-size:13px;color:var(--muted);margin-top:4px;margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.input{width:100%;height:36px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:var(--text)}
+.input::placeholder{color:var(--faint)}
+.input[aria-invalid="true"]{border-color:var(--b-red-tx);background:var(--b-red-bg)}
+.inputwrap{position:relative}
+.reveal{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:none;background:transparent;color:var(--faint);cursor:pointer;border-radius:6px}
+.reveal:hover{background:var(--hover);color:var(--muted)}
+.hint{font-size:12px;color:var(--faint);margin-top:6px}
+.err{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--b-red-tx);margin-top:6px}
+.err svg{flex-shrink:0;margin-top:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check .box{width:16px;height:16px;border:1px solid var(--border);border-radius:4px;background:var(--surface);display:inline-flex;align-items:center;justify-content:center}
+.check .box.on{background:var(--primary);border-color:var(--primary)}
+.check .box.on svg{color:var(--primary-text)}
+.link{font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;font-weight:500;font-size:14px;border:1px solid transparent;cursor:pointer;font-family:inherit;text-decoration:none;width:100%}
+.btn.primary{background:var(--primary);color:var(--primary-text)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.outline{border-color:var(--border);background:var(--surface);color:var(--text)}
+.btn.outline:hover{background:var(--outline-hover)}
+.alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--b-red-tx);background:var(--b-red-bg);border-radius:8px;padding:12px;font-size:13px;color:var(--b-red-tx);margin-bottom:16px}
+.alert svg{flex-shrink:0;margin-top:1px}
+.toast{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:12px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.08);max-width:360px;margin-top:16px}
+.toast.ok{border-color:var(--b-green-tx)}
+.toast svg{flex-shrink:0;margin-top:1px;color:var(--b-green-tx)}
+.t{font-weight:500}
+.d{color:var(--muted);font-size:12px;margin-top:1px}
+.state-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:center;padding:0 0 12px}
+.sect{border:1px dashed var(--border);border-radius:8px;padding:16px}
+.sect h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:500;margin-bottom:12px}
+.note{font-size:12px;color:var(--faint);margin-top:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="chip">Static mockup · no scripts</span>
+  <span class="chip">AuthLayout · centered card · light + dark via system or <code style="font-size:10px">data-theme</code></span>
+</header>
+<div class="content">
+  <div class="inner">
+    <div>
+      <h1 class="page">Auth flows</h1>
+      <p class="sub">Login · Register · Forgot password · Reset password — <code class="mono">AuthLayout</code> per wireframes §1. One card, 448px max-width, centered. All forms are Inertia forms; errors render inline under each field, never as a global banner except for auth failures.</p>
+    </div>
+
+    <div class="grid">
+      <!-- 1. LOGIN -->
+      <div>
+        <p class="state-label">1 · Login (default)</p>
+        <div class="authcard">
+          <div class="authhead">
+            <span class="mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="color:var(--logo)"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/><path d="M7.5 16V8L12 13L16.5 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="name">Mehrad Devkit</span>
+          </div>
+          <h2 class="at">Sign in</h2>
+          <p class="pd">Use your account credentials to continue.</p>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input class="input" id="login-email" type="email" autocomplete="email" placeholder="you@example.com" autofocus>
+          </div>
+          <div class="field">
+            <label for="login-pass">Password</label>
+            <div class="inputwrap">
+              <input class="input" id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••" style="padding-right:36px">
+              <button class="reveal" type="button" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="check">
+              <span class="box" aria-hidden="true"></span>
+              <input type="checkbox" style="position:absolute;opacity:0;width:1px;height:1px">
+              Remember me
+            </label>
+            <a class="link" href="#forgot">Forgot password?</a>
+          </div>
+          <button class="btn primary" type="submit">Sign in</button>
+          <p class="note">No account? <a class="link" href="#register">Create one</a></p>
+        </div>
+      </div>
+
+      <!-- 2. REGISTER -->
+      <div>
+        <p class="state-label">2 · Register (default)</p>
+        <div class="authcard">
+          <div class="authhead">
+            <span class="mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="color:var(--logo)"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/><path d="M7.5 16V8L12 13L16.5 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="name">Mehrad Devkit</span>
+          </div>
+          <h2 class="at">Create an account</h2>
+          <p class="pd">Register to get a working starter in one step.</p>
+          <div class="field">
+            <label for="reg-name">Name</label>
+            <input class="input" id="reg-name" type="text" autocomplete="name" placeholder="Mehrad Dev">
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input class="input" id="reg-email" type="email" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="reg-pass">Password</label>
+            <div class="inputwrap">
+              <input class="input" id="reg-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters" style="padding-right:36px">
+              <button class="reveal" type="button" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reg-pass2">Confirm password</label>
+            <div class="inputwrap">
+              <input class="input" id="reg-pass2" type="password" autocomplete="new-password" placeholder="Repeat your password" style="padding-right:36px">
+              <button class="reveal" type="button" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="btn primary" type="submit">Create account</button>
+          <p class="note">Already registered? <a class="link" href="#login">Sign in</a></p>
+        </div>
+      </div>
+
+      <!-- 3. FORGOT PASSWORD -->
+      <div>
+        <p class="state-label">3 · Forgot password (default + sent)</p>
+        <div class="authcard">
+          <div class="authhead">
+            <span class="mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="color:var(--logo)"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/><path d="M7.5 16V8L12 13L16.5 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="name">Mehrad Devkit</span>
+          </div>
+          <h2 class="at">Reset your password</h2>
+          <p class="pd">Enter your email and we will send you a reset link.</p>
+          <div class="field">
+            <label for="forgot-email">Email</label>
+            <input class="input" id="forgot-email" type="email" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <button class="btn primary" type="submit">Send reset link</button>
+          <p class="note"><a class="link" href="#login">← Back to sign in</a></p>
+        </div>
+        <!-- success state: what the user sees after a successful send -->
+        <div class="toast ok" role="status" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <div>
+            <p class="t">If an account exists for that address, a reset link is on its way.</p>
+            <p class="d">We do not reveal whether an email is registered. Redirect to login after 2s.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. RESET PASSWORD -->
+      <div>
+        <p class="state-label">4 · Reset password (token from email)</p>
+        <div class="authcard">
+          <div class="authhead">
+            <span class="mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="color:var(--logo)"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/><path d="M7.5 16V8L12 13L16.5 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="name">Mehrad Devkit</span>
+          </div>
+          <h2 class="at">Choose a new password</h2>
+          <p class="pd">Your reset link is valid until it expires.</p>
+          <div class="field">
+            <label for="reset-pass">New password</label>
+            <div class="inputwrap">
+              <input class="input" id="reset-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters" style="padding-right:36px">
+              <button class="reveal" type="button" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reset-pass2">Confirm new password</label>
+            <div class="inputwrap">
+              <input class="input" id="reset-pass2" type="password" autocomplete="new-password" placeholder="Repeat your new password" style="padding-right:36px">
+              <button class="reveal" type="button" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="btn primary" type="submit">Update password</button>
+          <p class="note"><a class="link" href="#login">← Back to sign in</a> · <a class="link" href="#forgot">Resend link</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERROR STATES -->
+    <div>
+      <p class="state-label" style="text-align:left;padding-bottom:12px">5 · Error &amp; validation states</p>
+      <div class="grid">
+        <div class="sect">
+          <h3>Failed login (wrong credentials)</h3>
+          <div class="authcard" style="margin:0">
+            <div class="alert" role="alert">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>These credentials do not match our records. Passwords are case-sensitive.</div>
+            </div>
+            <div class="field">
+              <label for="err-email">Email</label>
+              <input class="input" id="err-email" type="email" value="mehrad@example.com" aria-invalid="false" readonly>
+            </div>
+            <div class="field">
+              <label for="err-pass">Password</label>
+              <input class="input" id="err-pass" type="password" value="wrong-password" aria-invalid="true">
+              <p class="err">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                Incorrect password
+              </p>
+            </div>
+            <button class="btn primary" type="submit">Sign in</button>
+            <p class="note">Banner shown once for a full-credential failure; after the first failure, switch to per-field inline errors only.</p>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h3>Register validation (server errors via Inertia)</h3>
+          <div class="authcard" style="margin:0">
+            <div class="field">
+              <label for="v-name">Name</label>
+              <input class="input" id="v-name" type="text" value="" aria-invalid="true" aria-describedby="v-name-err">
+              <p class="err" id="v-name-err">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                The name field is required.
+              </p>
+            </div>
+            <div class="field">
+              <label for="v-email">Email</label>
+              <input class="input" id="v-email" type="email" value="taken@example.com" aria-invalid="true" aria-describedby="v-email-err">
+              <p class="err" id="v-email-err">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                This email is already registered.
+              </p>
+            </div>
+            <div class="field">
+              <label for="v-pass">Password</label>
+              <input class="input" id="v-pass" type="password" value="abc" aria-invalid="true" aria-describedby="v-pass-err">
+              <p class="err" id="v-pass-err">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                Password must be at least 8 characters.
+              </p>
+              <p class="hint">Use 8+ characters with a mix of letters and numbers.</p>
+            </div>
+            <button class="btn primary" type="submit">Create account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="sect">
+      <h3>Flow notes (see wireframes.md §1 and §4.1)</h3>
+      <div class="grid" style="gap:8px">
+        <p class="note" style="margin:0">• Register success → toast (sonner, aria-live polite) “Account created — sign in” → redirect to <code class="mono">/login</code> with the email prefilled.</p>
+        <p class="note" style="margin:0">• Login success → straight to <code class="mono">/dashboard</code> (no toast; the redirect is the confirmation). “Remember me” sets the long-lived session cookie.</p>
+        <p class="note" style="margin:0">• Reset link → <code class="mono">/reset-password/{token}</code>; expired/invalid token renders the forgot-password form with an amber alert “This reset link is invalid or has expired.”</p>
+        <p class="note" style="margin:0">• Logout is a destructive-styled item in the UserMenu (POST form, CSRF); no confirm dialog in v1 — the redirect to login is the state change.</p>
+        <p class="note" style="margin:0">• Keyboard: tab order = fields → remember me → submit; errors move focus to the first invalid field on validation failure.</p>
+        <p class="note" style="margin:0">• Touch targets ≥ 44px (inputs are 36px tall with 8px label margin — acceptable per design system §3; buttons 40px).</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
